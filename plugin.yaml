@@ -1,0 +1,56 @@
+name: browser-on-demand
+version: 0.1.0
+description: >-
+  Browser provider that runs every browser_exec session on Hermes's local Chromium (free) unless the
+  session name asks for the cloud (default prefix "cloud", e.g. session="cloud-shop"). Cloud sessions
+  run on Browser Use and hand the agent a live-view URL the user can open to watch or take over.
+author: akbarkanso
+license: MIT
+homepage: https://github.com/akbarkanso/hermes-browser-on-demand
+tags: [browser, browser-use, cloud-browser, live-view]
+requires_hermes: ">=0.23.3"
+requires_env:
+  - name: BROWSER_USE_API_KEY
+    description: "Browser Use API key (used only for cloud sessions)"
+    url: "https://cloud.browser-use.com/settings?tab=api-keys"
+    secret: true
+provides_browser_providers:
+  - browser-on-demand
+provides_tools:
+  - browser_live_link
+provides_hooks:
+  - transform_tool_result
+  - on_session_finalize
+config_schema:
+  cloud_prefix:
+    type: str
+    default: cloud
+    description: "Session names equal to this, or starting with it plus '-' or '_', run on Browser Use."
+  cloud_timeout_minutes:
+    type: int
+    default: 30
+    description: "Server-side lifetime of each cloud browser (1-240). Backstop if Hermes exits without stopping it."
+  proxy_country_code:
+    type: str
+    default: us
+    description: "Browser Use residential proxy country, or 'none' to disable the proxy."
+  stop_on_session_end:
+    type: bool
+    default: true
+    description: "Stop a cloud browser when the last chat session that used it ends (on_session_finalize)."
+  quiet_route_logs:
+    type: bool
+    default: true
+    description: "Drop Hermes's 'falling back to local Chromium' warnings caused by this plugin's local routing."
+  selfcheck_enabled:
+    type: bool
+    default: false
+    description: "After a Hermes update (new checkout SHA), run a local + cloud smoke test (about 1 cent)."
+  selfcheck_notify:
+    type: str
+    default: ""
+    description: "hermes send target for self-check failures and PR-merge notices, e.g. telegram:123456789."
+  watch_prs:
+    type: list
+    default: []
+    description: "GitHub PRs to watch (owner/repo#number or full PR URL). A merge sends the move-to-catalog steps once."
