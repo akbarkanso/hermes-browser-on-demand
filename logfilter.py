@@ -1,14 +1,16 @@
 """Narrow stdlib logging filter for the plugin's own local-routing signal.
 
 Local sessions are served by raising :class:`RouteLocal` from ``create_session``; Hermes then builds
-its normal local Chromium session (tools/browser_session.py ``_create_cloud_session_or_fallback``).
-Hermes logs that as a provider failure: one WARNING with a traceback per new local session, and one
-WARNING per ``browser_exec`` call on it. Those are expected here, not failures.
+its normal local Chromium session (``_create_cloud_session_or_fallback`` in browser/session.py on
+current Hermes, tools/browser_session.py on older releases). Hermes logs that as a provider failure:
+one WARNING with a traceback per new local session, and one WARNING per ``browser_exec`` call on it.
+Those are expected here, not failures.
 
 This filter drops only log records that carry :data:`ROUTE_LOCAL_MARKER` (in the formatted message
 or as the attached exception). It is attached with the public ``logging.Logger.addFilter`` API to the
-two loggers that emit them; it changes no Hermes code or attribute, and every other record (real
-cloud failures included) passes through. Disable with ``quiet_route_logs: false``.
+loggers that emit them (``browser.session`` on current Hermes, ``tools.browser_session`` on older
+releases, and ``tools.browser_use_cli``); it changes no Hermes code or attribute, and every other
+record (real cloud failures included) passes through. Disable with ``quiet_route_logs: false``.
 """
 
 from __future__ import annotations
@@ -17,7 +19,9 @@ import logging
 from typing import Callable
 
 ROUTE_LOCAL_MARKER = "browser-on-demand:route-local"
-TARGET_LOGGERS = ("tools.browser_session", "tools.browser_use_cli")
+# browser.session: current Hermes (browser/session.py). tools.browser_session: older Hermes, kept so
+# the filter still works there. tools.browser_use_cli: browser_exec's per-call fallback warning.
+TARGET_LOGGERS = ("browser.session", "tools.browser_session", "tools.browser_use_cli")
 
 
 class RouteLocal(RuntimeError):

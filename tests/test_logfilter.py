@@ -48,6 +48,23 @@ def test_drops_the_exact_hermes_warnings(capture):
     assert capture["tools.browser_use_cli"].records == []
 
 
+def test_drops_the_warning_from_current_hermes_browser_session_logger(capture):
+    # Current Hermes main logs the fallback from browser/session.py (logger "browser.session").
+    assert "browser.session" in TARGET_LOGGERS
+    assert "tools.browser_session" in TARGET_LOGGERS  # older Hermes still covered
+    flt_names = [type(f).__name__ for f in logging.getLogger("browser.session").filters]
+    assert "RouteLocalFilter" in flt_names
+    err = RouteLocal("task-2")
+    try:
+        raise err
+    except RouteLocal:
+        logging.getLogger("browser.session").warning(
+            "Cloud provider %s failed (%s); falling back to local Chromium for %s",
+            "BrowserOnDemandProvider", err, "task-2", exc_info=True)
+    logging.getLogger("browser.session").warning("Cloud provider %s failed (%s)", "X", "HTTP 402")
+    assert [r.getMessage() for r in capture["browser.session"].records] == ["Cloud provider X failed (HTTP 402)"]
+
+
 def test_keeps_real_failures_and_other_records(capture):
     logging.getLogger("tools.browser_session").warning(
         "Cloud provider %s failed (%s); falling back to local Chromium for %s",

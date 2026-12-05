@@ -21,11 +21,11 @@ def test_register_wires_every_surface():
         assert set(ctx.skills) == {"cloud-browser"} and Path(ctx.skills["cloud-browser"]).is_file()
         task = ctx.idle_tasks["maintenance"]
         assert task["interval_hours"] == 1 and task["min_idle_hours"] == 0 and task["first_run"] == "immediate"
-        names = [type(f).__name__ for f in logging.getLogger("tools.browser_session").filters]
-        assert "RouteLocalFilter" in names
+        for name in ("browser.session", "tools.browser_session", "tools.browser_use_cli"):
+            assert "RouteLocalFilter" in [type(f).__name__ for f in logging.getLogger(name).filters]
         assert len(ctx.unload_callbacks) == 1
         ctx.unload_callbacks[0]()
-        for name in ("tools.browser_session", "tools.browser_use_cli"):
+        for name in ("browser.session", "tools.browser_session", "tools.browser_use_cli"):
             assert "RouteLocalFilter" not in [type(f).__name__ for f in logging.getLogger(name).filters]
     finally:
         from browser_on_demand import logfilter

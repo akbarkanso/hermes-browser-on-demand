@@ -1,5 +1,5 @@
 name: browser-on-demand
-version: 0.1.0
+version: 0.1.1
 description: >-
   Browser provider that runs every browser_exec session on Hermes's local Chromium (free) unless the
   session name asks for the cloud (default prefix "cloud", e.g. session="cloud-shop"). Cloud sessions
