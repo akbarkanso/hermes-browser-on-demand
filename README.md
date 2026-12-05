@@ -74,7 +74,8 @@ provider raises a private `RouteLocal` error from `create_session`; Hermes then 
 local Chromium session it would build without any provider (marked internally as a cloud fallback,
 which only changes logging). Hermes logs each of these as a provider failure (one WARNING with a
 traceback per new local session, one per `browser_exec` call). With `quiet_route_logs: true` the plugin
-adds a standard `logging.Filter` to the `tools.browser_session` and `tools.browser_use_cli` loggers that
+adds a standard `logging.Filter` to the `browser.session` (current Hermes), `tools.browser_session`
+(older Hermes) and `tools.browser_use_cli` loggers that
 drops **only** records carrying the `browser-on-demand:route-local` marker (and removes it on plugin
 unload). Note: in `plugins.isolation: host` mode, the filter runs in the plugin-host child process and
 cannot silence warnings logged in the Hermes process. Real cloud failures are always logged, and the
